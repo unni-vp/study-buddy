@@ -1,0 +1,44 @@
+[data-level="0"] { --revision-ink: #36465a; --revision-bg: #edf1f5; --revision-fill: #b7c1cd; }
+[data-level="1"] { --revision-ink: #764400; --revision-bg: #fff0cc; --revision-fill: #d28b19; }
+[data-level="2"] { --revision-ink: #164b8b; --revision-bg: #e4efff; --revision-fill: #5286ca; }
+[data-level="3"] { --revision-ink: #14533a; --revision-bg: #e0f5e9; --revision-fill: #3d9672; }
+
+.revision-tracker-links, .revision-tracker-topics { display: grid; gap: .65rem; }
+.revision-tracker-links { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.revision-tracker-links a, .revision-tracker-link {
+  display: inline-block; padding: .55rem .8rem; border: 1px solid #cad8e8;
+  border-radius: .55rem; background: #f1f6fc; font-weight: 650;
+}
+.revision-home-trackers { margin-top: 1.5rem; }
+.revision-tracker-link { margin-bottom: 1rem; }
+.revision-rating-panel, .revision-tracker-row {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .55rem 1rem;
+}
+.revision-rating-panel {
+  padding: .6rem .8rem; margin: 0 0 .85rem; border: 1px solid #d3deeb;
+  border-radius: .65rem; background: #f7faff; scroll-margin-top: 5rem;
+}
+.revision-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem; font-weight: 650; }
+.revision-rating select {
+  min-height: 2.5rem; max-width: 100%; padding: .25rem .5rem; font: inherit; cursor: pointer;
+  color: var(--revision-ink); background: var(--revision-bg); border: 1px solid currentColor; border-radius: .45rem;
+}
+.revision-tracker-topic {
+  padding: .75rem 1rem; border: 1px solid #d3deeb; border-radius: .65rem; background: #fff;
+}
+.revision-tracker-topic > summary { cursor: pointer; font-weight: 700; }
+[data-revision-topic-label] { color: #45586e; font-size: .85em; font-weight: 500; }
+.revision-summary { margin: .7rem 0 1rem; }
+.revision-summary p { margin: 0 0 .4rem; }
+.revision-meter { display: flex; overflow: hidden; height: .55rem; border-radius: 1rem; background: #edf1f5; }
+.revision-meter span { background: var(--revision-fill); flex-basis: 0; }
+.revision-breakdown { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .55rem 0 0; padding: 0; }
+.revision-breakdown li {
+  color: var(--revision-ink); background: var(--revision-bg); border-radius: .35rem;
+  font-size: .85rem; padding: .15rem .45rem; margin: 0;
+}
+.revision-tracker-row { padding: .45rem 0; border-top: 1px solid #e4ebf3; }
+.revision-tracker-rows h3 { margin: .85rem 0 .3rem; font-size: 1rem; }
+@media print {
+  .revision-rating-panel, .revision-rating, .revision-tracker-link, .revision-topic-summary { display: none; }
+}

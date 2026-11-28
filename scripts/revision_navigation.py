@@ -86,11 +86,11 @@ def revision_sidebar(page, topic, groups, targets, menu, full, current, link):
             +item(link(page,full),'Complete notes','all','revision-side-complete')+'</aside>')
 
 
-def build_revision_pages(source, layout_path, target, subject, topic, topicpage, write, link, slug):
+def build_revision_pages(source, layout_path, target, subject, topic, topicpage, write, link, slug, register):
     layout=json.loads(layout_path.read_text(encoding='utf-8'))
     if layout.get('subsection_navigation'):
         from revision_subsections import build_subsection_pages
-        return build_subsection_pages(source,layout,target,subject,topic,topicpage,write,link,slug)
+        return build_subsection_pages(source,layout,target,subject,topic,topicpage,write,link,slug,register)
     raw=source.read_text(encoding='utf-8')
     contents=partition(raw,layout)
     prefix=target.stem
@@ -147,8 +147,9 @@ def build_revision_pages(source, layout_path, target, subject, topic, topicpage,
         if not is_qa and any(p.name.lower()!='readme.md' and p.suffix.lower() in {'.md','.html','.pdf'} for p in (source.parent.parent/'Questions and Answers').iterdir()):
             related.append(f'<a href="{link(page,topicpage)}">Questions &amp; answers</a>')
         extras='<nav class="revision-utilities" aria-label="Related resources">'+''.join(related)+'</nav>' if related else ''
+        rating='' if is_qa else register(page,prefix+'-'+g['id'],g['title'])
         qa_class=' qa-reading' if is_qa else ''
-        write_revision(page,g['title'],f'<div class="reader-tools"><a href="{link(page,target)}">← {back}</a></div><article class="reading section-reading{qa_class}">{render(page,contents[g["id"]])}</article>{extras}{navigation}',crumbs,subject,current=g['id'])
+        write_revision(page,g['title'],f'<div class="reader-tools"><a href="{link(page,target)}">← {back}</a></div>{rating}<article class="reading section-reading{qa_class}">{render(page,contents[g["id"]])}</article>{extras}{navigation}',crumbs,subject,current=g['id'])
     for p in layout.get('extras',[]):
         page=targets[p['id']]
         write_revision(page,p['title'],f'<div class="reader-tools"><a href="{link(page,target)}">← {back}</a></div><article class="reading">{render(page,contents[p["id"]])}</article>',crumbs,subject,current=p['id'])

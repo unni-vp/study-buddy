@@ -37,7 +37,7 @@ def split_section(raw,definitions):
     if missing:raise ValueError('Unassigned subsection content: '+', '.join(missing))
     return result
 
-def build_subsection_pages(source,layout,target,subject,topic,topicpage,write,link,slug):
+def build_subsection_pages(source,layout,target,subject,topic,topicpage,write,link,slug,register):
     from revision_navigation import partition,grouped_card,revision_sidebar
     if source.parent.name!='Revision Notes':raise ValueError('Subsection navigation applies only to revision notes')
     raw=source.read_text(encoding='utf-8');contents=partition(raw,layout)
@@ -86,7 +86,8 @@ def build_subsection_pages(source,layout,target,subject,topic,topicpage,write,li
         if any(p.name.lower()!='readme.md' and p.suffix.lower() in {'.md','.html','.pdf'} for p in (source.parent.parent/'Questions and Answers').iterdir()):
             related.append(f'<a href="{link(page,topicpage)}">Questions &amp; answers</a>')
         extra='<nav class="revision-utilities" aria-label="Related resources">'+''.join(related)+'</nav>' if related else ''
-        body=f'<div class="reader-tools"><a href="{link(page,target)}">← All revision notes</a></div><article class="reading section-reading"><p class="revision-parent-title">{escape(g["title"])}</p>{render(page,item["text"])}</article>{extra}{navigation}'
+        rating=register(page,prefix+'-'+item['id'],item['title'],group=g['title'])
+        body=f'<div class="reader-tools"><a href="{link(page,target)}">← All revision notes</a></div>{rating}<article class="reading section-reading"><p class="revision-parent-title">{escape(g["title"])}</p>{render(page,item["text"])}</article>{extra}{navigation}'
         publish(page,item['title']+' · '+g['title'],body,current=item['id'],parent=g)
     for p in layout.get('extras',[]):
         page=extra_targets[p['id']]
