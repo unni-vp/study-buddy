@@ -64,12 +64,15 @@ def link(page,target):return quote(os.path.relpath(target,page.parent).replace('
 def slug(s):return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
 def short(s):return s.split(' - ')[0]
 progress = RevisionProgress(ROOT, link)
+subject_style_version = hashlib.sha256((SITE/'style.css').read_bytes()).hexdigest()[:12]
 progress_css = SITE/'revision-progress.css'
 progress_js = SITE/'revision-progress.js'
 progress_version = hashlib.sha256(progress_css.read_bytes() + progress_js.read_bytes()).hexdigest()[:12]
 
 def write(page,title,content,crumbs=[],subject=None,*,revision_sidebar=None):
  css=link(page,SITE/'style.css')
+ if subject and page == ROOT/subject/'index.html':
+  css += f'?v={subject_style_version}'
  viewer=viewer_markup(page,MAP_CATALOGS[page],link) if page in MAP_CATALOGS else ''
  viewer_assets=(f'<link rel="stylesheet" href="{link(page,SITE/"mindmaps.css")}"><script defer src="{link(page,SITE/"mindmaps.js")}"></script>') if viewer else ''
  side=''.join(f'<a class="{"selected" if s==subject else ""}" href="{link(page,ROOT/s/"index.html")}">{esc(short(s))}</a>' for s in subjects)
