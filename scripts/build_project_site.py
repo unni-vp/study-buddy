@@ -90,7 +90,7 @@ def write(page,title,content,crumbs=[],subject=None,*,revision_sidebar=None):
  if page == ROOT/'index.html':
   exam_label = ''
  progress_assets=''
- if page==ROOT/'index.html' or 'data-revision-' in content or 'revision-tracker-link' in content:
+ if page==ROOT/'index.html' or 'data-revision-' in content:
   progress_assets=f'<link rel="stylesheet" href="{link(page,progress_css)}?v={progress_version}"><script defer src="{link(page,progress_js)}?v={progress_version}"></script>'
  page.write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(page_title)}</title><link rel="stylesheet" href="{css}">{viewer_assets}{revision_assets}{progress_assets}</head><body class="{page_class}"><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{link(page,ROOT/'index.html')}"><span class="brand-mark">G</span><span class="brand-name">{esc(SITE_TITLE)}</span></a>{exam_label}</header><div class="layout">{sidebar}<main id="main">{breadcrumb_html}{content}<footer>GCSE preparation · 2027 · Your personal revision library</footer></main></div>{viewer}</body></html>''',encoding='utf-8')
 
@@ -155,8 +155,9 @@ def resources(folder,subject,topic,topicpage,kind):
  return found
 
 total_ready=0
+subject_keys={}
 for subject,course in subjects.items():
- subjectpage=ROOT/subject/'index.html'; rows=[]; tracker_topics=[]
+ subjectpage=ROOT/subject/'index.html'; rows=[]; subject_keys[subject]=[]
  ready=0
  for i,topic in enumerate(course['topics'],1):
   title=topic['title']; folder=ROOT/subject/f'{i:02d} - {title}'; page=folder/'index.html'
@@ -179,15 +180,15 @@ for subject,course in subjects.items():
     map_trigger=' data-mindmap-gallery' if kind=='Mind Maps' else ''
     sections.append(f'<a class="resource-button" href="{link(page,target)}"{map_trigger}>{resource_icon(kind)}<span>{esc(label)}</span></a>')
    else:sections.append(f'<button class="resource-button" disabled title="Not yet prepared">{resource_icon(kind)}<span>{esc(label)}</span></button>')
-  tracker_topics.append((title,page))
   rating=''
   if page not in progress.entries:
    rating=progress.register(subject,page,page,slug(subject+'-'+title)+'-topic',title)
+  subject_keys[subject].extend(progress.entries[page])
   topic_summary=progress.topic_progress(page,title)
   write(page,title,f'<p class="eyebrow">{esc(short(subject))} · {esc(course["tier"])}</p><h1>{esc(title)}</h1>{rating}{topic_summary}<div class="resource-actions">'+''.join(sections)+'</div>',[(short(subject),subjectpage)],subject)
   ready+=bool(count)
   topic_href=link(subjectpage,page)
-  rows.append(f'<article class="topic-row topic-card"><div class="topic-card-top"><span class="topic-number">{i:02d}</span>{topic_paper_tags(topic)}</div><a class="topic-card-title" href="{topic_href}"><strong>{esc(title)}</strong></a><div class="topic-card-footer"><a class="topic-card-arrow" href="{topic_href}" aria-label="Open {esc(title)}">→</a></div></article>')
+  rows.append(f'<article class="topic-row topic-card"><div class="topic-card-top"><span class="topic-number">{i:02d}</span>{topic_paper_tags(topic)}</div><a class="topic-card-title" href="{topic_href}"><strong>{esc(title)}</strong></a><div class="topic-card-footer">{progress.summary(progress.entries[page])}<a class="topic-card-arrow" href="{topic_href}" aria-label="Open {esc(title)}">→</a></div></article>')
  total_ready+=ready
  specs=sorted((ROOT/subject/'00 - Specification').glob('*.pdf'))
  docs='<details class="sources"><summary>Official specifications & course references</summary><ul>'+''.join(f'<li><a href="{link(subjectpage,f)}">{esc(f.stem)}</a></li>' for f in specs)
@@ -198,19 +199,14 @@ for subject,course in subjects.items():
  docs+='</ul></details>'
  extra=''
  if subject=='English Literature - Eduqas':extra='<p class="course-detail">Macbeth · A Christmas Carol · An Inspector Calls · 2027 poetry anthology</p>'
- tracker=progress.tracker(subject)
- tracker_link=f'<a class="revision-tracker-link" href="{link(subjectpage,tracker)}">Revision tracker</a>'
- write(tracker,short(subject)+' revision tracker',progress.render(subject,tracker_topics),[(short(subject),subjectpage)],subject)
- write(subjectpage,short(subject),f'<p class="eyebrow">{esc(subject.split(" - ")[-1])} · {esc(course["code"])} · {esc(course["tier"])}</p><h1>{esc(short(subject))}</h1>{extra}{tracker_link}<div class="topic-list">'+''.join(rows)+'</div>'+docs,subject=subject)
+ write(subjectpage,short(subject),f'<p class="eyebrow">{esc(subject.split(" - ")[-1])} · {esc(course["code"])} · {esc(course["tier"])}</p><h1>{esc(short(subject))}</h1>{extra}<div class="topic-list">'+''.join(rows)+'</div>'+docs,subject=subject)
 
 home=ROOT/'index.html';cards=[]
 colours=['#243b64','#8a6500','#754394','#2f64a3','#9a4b19','#a63e72','#28734f','#6650a4','#116b68']
 for i,(subject,course) in enumerate(subjects.items()):
- cards.append(f'<a class="subject-card" style="--subject-colour:{colours[i]}" href="{link(home,ROOT/subject/"index.html")}"><div class="subject-card-top">{subject_icon(short(subject))}<span class="subject-code">{esc(course["code"])}</span></div><h2>{esc(short(subject))}</h2><p>{esc(subject.split(" - ")[-1])} · {esc(course["tier"])}</p><div><span>{len(course["topics"])} topics</span><span aria-hidden="true">→</span></div></a>')
+ cards.append(f'<a class="subject-card" style="--subject-colour:{colours[i]}" href="{link(home,ROOT/subject/"index.html")}"><div class="subject-card-top">{subject_icon(short(subject))}<span class="subject-code">{esc(course["code"])}</span></div><h2>{esc(short(subject))}</h2><p>{esc(subject.split(" - ")[-1])} · {esc(course["tier"])}</p>{progress.summary(subject_keys[subject])}<div><span>{len(course["topics"])} topics</span><span aria-hidden="true">→</span></div></a>')
 home_timetable = f'<a class="exam timetable-link" href="{link(home,ROOT/"timetable.html")}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h3m4 0h3"/></svg><span>Exam timetable · Summer 2027</span></a>'
-tracker_links=''.join(f'<a href="{link(home,progress.tracker(subject))}">{esc(short(subject))}</a>' for subject in subjects)
-home_trackers=f'<section class="revision-home-trackers" aria-labelledby="revision-trackers"><h2 id="revision-trackers">Revision trackers</h2><nav class="revision-tracker-links" aria-label="Revision trackers">{tracker_links}</nav></section>'
-write(home,'Subjects',f'<div class="home-panel-top"><p class="intro">Follow each topic from clear explanations to visual mind maps and questions with answers.</p>{home_timetable}</div><div class="subject-grid">'+''.join(cards)+f'</div>{home_trackers}<p class="library-note">{len(subjects)} subjects · {sum(len(c["topics"]) for c in subjects.values())} topics · {total_ready} topics with resources available</p>')
+write(home,'Subjects',f'<div class="home-panel-top"><p class="intro">Follow each topic from clear explanations to visual mind maps and questions with answers.</p>{home_timetable}</div><div class="subject-grid">'+''.join(cards)+f'</div><p class="library-note">{len(subjects)} subjects · {sum(len(c["topics"]) for c in subjects.values())} topics · {total_ready} topics with resources available</p>')
 timetable=ROOT/'timetable.html'
 write(timetable,'Exam timetable',render_timetable(ROOT,timetable,link))
 print('Built offline subject index, 9 subject contents pages, 73 topic pages and resource readers.')

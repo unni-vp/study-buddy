@@ -3,14 +3,6 @@
 [data-level="2"] { --revision-ink: #164b8b; --revision-bg: #e4efff; --revision-fill: #5286ca; }
 [data-level="3"] { --revision-ink: #14533a; --revision-bg: #e0f5e9; --revision-fill: #3d9672; }
 
-.revision-tracker-links, .revision-tracker-topics { display: grid; gap: .65rem; }
-.revision-tracker-links { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
-.revision-tracker-links a, .revision-tracker-link {
-  display: inline-block; padding: .55rem .8rem; border: 1px solid #cad8e8;
-  border-radius: .55rem; background: #f1f6fc; font-weight: 650;
-}
-.revision-home-trackers { margin-top: 1.5rem; }
-.revision-tracker-link { margin-bottom: 1rem; }
 .revision-rating-panel {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .55rem 1rem;
 }
@@ -65,18 +57,10 @@
 @media (forced-colors: active) {
   .revision-rating input[type="range"] { appearance: auto; }
 }
-.revision-tracker-topics { list-style: none; margin: 1rem 0 0; padding: 0; }
-.revision-tracker-topic, .revision-subject-summary {
-  padding: .75rem 1rem; border: 1px solid #d3deeb; border-radius: .65rem; background: #fff;
-}
-.revision-tracker-topic {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
-  margin: 0;
-}
-.revision-tracker-topic > a { font-weight: 700; }
-.revision-subject-summary { background: #f7faff; }
-.revision-subject-summary h2 { margin: 0 0 .5rem; font-size: 1rem; }
 .revision-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; }
+.subject-card .revision-summary { justify-content: flex-start; border: 0; padding: 0; margin-bottom: .55rem; }
+.topic-card-footer .revision-summary { font-size: .85rem; }
+.topic-card-footer .topic-card-arrow { margin-left: auto; }
 .revision-topic-summary { margin: 0 0 1rem; }
 .revision-completion { min-width: 7rem; }
 .revision-confidence {
@@ -84,5 +68,5 @@
   color: var(--revision-ink); background: var(--revision-bg); border-radius: .35rem;
 }
 @media print {
-  .revision-rating-panel, .revision-rating, .revision-tracker-link, .revision-topic-summary { display: none; }
+  .revision-rating-panel, .revision-rating, .revision-topic-summary { display: none; }
 }

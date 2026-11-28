@@ -7,6 +7,7 @@
     control, [...control.closest('.revision-rating').querySelectorAll('.revision-rating-markers button')]
   ]));
   const session = new Map();
+  const confidenceWeights = [0, 2, 6, 10];
 
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -46,17 +47,16 @@
       let confidenceTotal = 0;
       for (const key of keys) {
         const rating = level(key);
-        if (rating > 0) {
-          started++;
-          confidenceTotal += rating;
-        }
+        if (rating > 0) started++;
+        confidenceTotal += confidenceWeights[rating];
       }
       const completion = keys.length ? Math.round(100 * started / keys.length) : 0;
-      const confidence = started ? Math.round(confidenceTotal / started) : 0;
+      const confidence = keys.length ? confidenceTotal / keys.length : 0;
       scope.querySelector('[data-revision-coverage]').textContent = `${completion}%`;
       const badge = scope.querySelector('[data-revision-confidence]');
-      badge.textContent = badge.dataset.revisionConfidence.split('|')[confidence];
-      badge.dataset.level = confidence;
+      badge.textContent = `Confidence ${confidence.toFixed(2)}/10`;
+      // Use the midpoints between the three rated levels to colour the score.
+      badge.dataset.level = confidence === 0 ? 0 : confidence < 4 ? 1 : confidence < 8 ? 2 : 3;
     }
   }
 
