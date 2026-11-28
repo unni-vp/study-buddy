@@ -14,11 +14,13 @@ class RevisionProgress:
         return self.root / subject / 'revision-tracker.html'
 
     def control(self, key, title, *, reader=False):
-        options = ''.join(f'<option value="{i}">{level}</option>' for i, level in enumerate(LEVELS))
         label = '<span>Revision confidence</span>' if reader else ''
+        levels = escape('|'.join(LEVELS))
         return (f'<label class="revision-rating" data-level="0">{label}'
-                f'<select data-revision-key="{escape(key)}" aria-label="Revision confidence for {escape(title)}" disabled>'
-                f'{options}</select></label>')
+                f'<input type="range" min="0" max="{len(LEVELS)-1}" step="1" value="0" '
+                f'data-revision-key="{escape(key)}" data-level-labels="{levels}" '
+                f'aria-label="Revision confidence for {escape(title)}" aria-valuetext="{LEVELS[0]}" disabled>'
+                f'<span class="revision-rating-value" aria-hidden="true">{LEVELS[0]}</span></label>')
 
     def register(self, subject, topicpage, page, key, title, *, group='', anchor=''):
         entries = self.entries.setdefault(topicpage, [])

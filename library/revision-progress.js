@@ -28,7 +28,11 @@
   function update() {
     for (const control of controls) {
       control.value = level(control.dataset.revisionKey);
-      control.closest('.revision-rating').dataset.level = control.value;
+      const rating = control.closest('.revision-rating');
+      const label = control.dataset.levelLabels.split('|')[Number(control.value)];
+      rating.dataset.level = control.value;
+      rating.querySelector('.revision-rating-value').textContent = label;
+      control.setAttribute('aria-valuetext', label);
       control.disabled = false;
     }
     for (const scope of scopes) {
@@ -60,7 +64,7 @@
   }
 
   for (const control of controls) {
-    control.addEventListener('change', () => {
+    control.addEventListener('input', () => {
       const key = control.dataset.revisionKey;
       try {
         if (control.value === '0') localStorage.removeItem(prefix + key);
