@@ -27,51 +27,41 @@ class RevisionProgress:
                 f'aria-label="Revision confidence for {title}" aria-valuetext="{LEVELS[0]}" disabled>'
                 f'<div class="revision-rating-markers">{markers}</div></div>')
 
-    def register(self, subject, topicpage, page, key, title, *, group='', anchor=''):
+    def register(self, subject, topicpage, page, key, title, *, anchor=''):
         entries = self.entries.setdefault(topicpage, [])
-        if any(item[0] == key for item in entries):
+        if key in entries:
             raise ValueError(f'Duplicate revision key: {key}')
-        entries.append((key, title, page, group, anchor))
+        entries.append(key)
         tracker = self.link(page, self.tracker(subject))
         anchor_attr = f' id="{escape(anchor)}"' if anchor else ''
         return (f'<div class="revision-rating-panel"{anchor_attr}>'
                 f'{self.control(key, title, reader=True)}'
                 f'<a href="{tracker}">Revision tracker</a></div>')
 
-    def summary(self):
-        return ('<div class="revision-summary" data-revision-summary aria-live="polite">'
-                '<p><strong data-revision-coverage>0% complete</strong>'
-                ' · <span data-revision-confidence>0% high confidence or expert</span></p>'
-                '<div class="revision-meter" aria-hidden="true"></div>'
-                '<ul class="revision-breakdown">'
-                + ''.join(f'<li data-level="{i}"><span data-revision-count="{i}">0</span> {label}</li>'
-                          for i, label in enumerate(LEVELS))
-                + '</ul></div>')
+    def summary(self, keys):
+        scope = escape(' '.join(keys))
+        labels = escape('|'.join(('No data', *LEVELS[1:])))
+        return (f'<div class="revision-summary" data-revision-scope="{scope}" aria-live="polite">'
+                '<span class="revision-completion"><strong data-revision-coverage>0%</strong> complete</span>'
+                f'<span class="revision-confidence" data-revision-confidence="{labels}" data-level="0">No data</span>'
+                '</div>')
 
     def topic_progress(self, page, title):
-        entries = self.entries.get(page, [])
-        if not entries:
-            return ''
-        keys = escape(' '.join(item[0] for item in entries))
-        return (f'<section class="revision-topic-summary" data-revision-scope="{keys}" '
-                f'aria-label="Revision progress for {escape(title)}">{self.summary()}</section>')
+        return (f'<section class="revision-topic-summary" aria-label="Revision progress for {escape(title)}">'
+                f'{self.summary(self.entries[page])}</section>')
 
     def render(self, subject, topics):
         page = self.tracker(subject)
         name = subject.split(' - ')[0]
-        sections = []
+        rows = []
+        subject_keys = []
         for title, topicpage in topics:
-            rows = []
-            last_group = None
-            for key, label, target, group, anchor in self.entries[topicpage]:
-                if group != last_group and group and group != label:
-                    rows.append(f'<h3>{escape(group)}</h3>')
-                last_group = group
-                href = self.link(page, target) + ('#' + anchor if anchor else '')
-                rows.append(f'<div class="revision-tracker-row"><a href="{href}">{escape(label)}</a>{self.control(key, label)}</div>')
-            sections.append(f'<details class="revision-tracker-topic" data-revision-scope>'
-                            f'<summary>{escape(title)} <span data-revision-topic-label></span></summary>'
-                            f'{self.summary()}<div class="revision-tracker-rows">{"".join(rows)}</div></details>')
-        return (f'<div class="revision-tracker" data-revision-scope><h1>{escape(name)} revision tracker</h1>'
-                '<p>Completion counts subtopics you’ve rated. Confidence shows the share of all subtopics rated High confidence or Expert.</p>'
-                f'{self.summary()}<div class="revision-tracker-topics">{"".join(sections)}</div></div>')
+            keys = self.entries[topicpage]
+            subject_keys.extend(keys)
+            rows.append(f'<li class="revision-tracker-topic"><a href="{self.link(page, topicpage)}">{escape(title)}</a>'
+                        f'{self.summary(keys)}</li>')
+        return (f'<div class="revision-tracker"><h1>{escape(name)} revision tracker</h1>'
+                '<p>Completion is the percentage of subtopics started. Confidence is the average rating of started subtopics, rounded to the nearest level.</p>'
+                '<section class="revision-subject-summary" aria-label="Overall subject progress"><h2>Overall progress</h2>'
+                f'{self.summary(subject_keys)}</section>'
+                f'<ul class="revision-tracker-topics">{"".join(rows)}</ul></div>')

@@ -86,7 +86,7 @@ def build_subsection_pages(source,layout,target,subject,topic,topicpage,write,li
         if any(p.name.lower()!='readme.md' and p.suffix.lower() in {'.md','.html','.pdf'} for p in (source.parent.parent/'Questions and Answers').iterdir()):
             related.append(f'<a href="{link(page,topicpage)}">Questions &amp; answers</a>')
         extra='<nav class="revision-utilities" aria-label="Related resources">'+''.join(related)+'</nav>' if related else ''
-        rating=register(page,prefix+'-'+item['id'],item['title'],group=g['title'])
+        rating=register(page,prefix+'-'+item['id'],item['title'])
         body=f'<div class="reader-tools"><a href="{link(page,target)}">← All revision notes</a></div>{rating}<article class="reading section-reading"><p class="revision-parent-title">{escape(g["title"])}</p>{render(page,item["text"])}</article>{extra}{navigation}'
         publish(page,item['title']+' · '+g['title'],body,current=item['id'],parent=g)
     for p in layout.get('extras',[]):

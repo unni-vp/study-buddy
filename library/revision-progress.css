@@ -11,7 +11,7 @@
 }
 .revision-home-trackers { margin-top: 1.5rem; }
 .revision-tracker-link { margin-bottom: 1rem; }
-.revision-rating-panel, .revision-tracker-row {
+.revision-rating-panel {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .55rem 1rem;
 }
 .revision-rating-panel {
@@ -23,8 +23,6 @@
   --revision-track: linear-gradient(to right, #b7c1cd 16.666%, #d28b19 16.666% 50%,
     #5286ca 50% 83.333%, #3d9672 83.333%);
 }
-.revision-tracker-row a { flex: 1 1 13rem; }
-.revision-tracker-row .revision-rating { flex: 1 1 24rem; }
 .revision-rating-heading { display: block; }
 .revision-rating input[type="range"] {
   display: block; appearance: none; width: calc(75% + 1.25rem); height: 2.75rem; min-width: 0;
@@ -67,22 +65,24 @@
 @media (forced-colors: active) {
   .revision-rating input[type="range"] { appearance: auto; }
 }
-.revision-tracker-topic {
+.revision-tracker-topics { list-style: none; margin: 1rem 0 0; padding: 0; }
+.revision-tracker-topic, .revision-subject-summary {
   padding: .75rem 1rem; border: 1px solid #d3deeb; border-radius: .65rem; background: #fff;
 }
-.revision-tracker-topic > summary { cursor: pointer; font-weight: 700; }
-[data-revision-topic-label] { color: #45586e; font-size: .85em; font-weight: 500; }
-.revision-summary { margin: .7rem 0 1rem; }
-.revision-summary p { margin: 0 0 .4rem; }
-.revision-meter { display: flex; overflow: hidden; height: .55rem; border-radius: 1rem; background: #edf1f5; }
-.revision-meter span { background: var(--revision-fill); flex-basis: 0; }
-.revision-breakdown { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .55rem 0 0; padding: 0; }
-.revision-breakdown li {
-  color: var(--revision-ink); background: var(--revision-bg); border-radius: .35rem;
-  font-size: .85rem; padding: .15rem .45rem; margin: 0;
+.revision-tracker-topic {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  margin: 0;
 }
-.revision-tracker-row { padding: .45rem 0; border-top: 1px solid #e4ebf3; }
-.revision-tracker-rows h3 { margin: .85rem 0 .3rem; font-size: 1rem; }
+.revision-tracker-topic > a { font-weight: 700; }
+.revision-subject-summary { background: #f7faff; }
+.revision-subject-summary h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.revision-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; }
+.revision-topic-summary { margin: 0 0 1rem; }
+.revision-completion { min-width: 7rem; }
+.revision-confidence {
+  min-width: 8.5rem; padding: .2rem .5rem; text-align: center; font-weight: 650;
+  color: var(--revision-ink); background: var(--revision-bg); border-radius: .35rem;
+}
 @media print {
   .revision-rating-panel, .revision-rating, .revision-tracker-link, .revision-topic-summary { display: none; }
 }

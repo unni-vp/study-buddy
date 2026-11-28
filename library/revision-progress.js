@@ -41,30 +41,22 @@
       control.disabled = false;
     }
     for (const scope of scopes) {
-      const keys = scope.dataset.revisionScope
-        ? scope.dataset.revisionScope.split(' ')
-        : [...scope.querySelectorAll('[data-revision-key]')].map(el => el.dataset.revisionKey);
-      const counts = [0, 0, 0, 0];
-      for (const key of keys) counts[level(key)]++;
-      const total = keys.length;
-      const rated = total - counts[0];
-      const percent = amount => total ? Math.round(100 * amount / total) : 0;
-      const summary = scope.querySelector('[data-revision-summary]');
-      summary.querySelector('[data-revision-coverage]').textContent = `${percent(rated)}% complete (${rated}/${total})`;
-      summary.querySelector('[data-revision-confidence]').textContent = `${percent(counts[2] + counts[3])}% high confidence or expert`;
-      const meter = summary.querySelector('.revision-meter');
-      meter.replaceChildren();
-      counts.forEach((count, index) => {
-        summary.querySelector(`[data-revision-count="${index}"]`).textContent = count;
-        if (count) {
-          const segment = document.createElement('span');
-          segment.dataset.level = index;
-          segment.style.flexGrow = count;
-          meter.append(segment);
+      const keys = scope.dataset.revisionScope.split(' ').filter(Boolean);
+      let started = 0;
+      let confidenceTotal = 0;
+      for (const key of keys) {
+        const rating = level(key);
+        if (rating > 0) {
+          started++;
+          confidenceTotal += rating;
         }
-      });
-      const topicLabel = scope.querySelector(':scope > summary [data-revision-topic-label]');
-      if (topicLabel) topicLabel.textContent = `${rated}/${total} rated · ${percent(counts[2] + counts[3])}% confident`;
+      }
+      const completion = keys.length ? Math.round(100 * started / keys.length) : 0;
+      const confidence = started ? Math.round(confidenceTotal / started) : 0;
+      scope.querySelector('[data-revision-coverage]').textContent = `${completion}%`;
+      const badge = scope.querySelector('[data-revision-confidence]');
+      badge.textContent = badge.dataset.revisionConfidence.split('|')[confidence];
+      badge.dataset.level = confidence;
     }
   }
 
