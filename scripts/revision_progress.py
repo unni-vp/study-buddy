@@ -14,13 +14,18 @@ class RevisionProgress:
         return self.root / subject / 'revision-tracker.html'
 
     def control(self, key, title, *, reader=False):
-        label = '<span>Revision confidence</span>' if reader else ''
+        label = '<span class="revision-rating-heading">Revision confidence</span>' if reader else ''
         levels = escape('|'.join(LEVELS))
-        return (f'<label class="revision-rating" data-level="0">{label}'
-                f'<input type="range" min="0" max="{len(LEVELS)-1}" step="1" value="0" '
+        markers = ''.join(
+            f'<button type="button" data-level="{i}" aria-pressed="{str(i == 0).lower()}" disabled>{level}</button>'
+            for i, level in enumerate(LEVELS)
+        )
+        title = escape(title)
+        return (f'<div class="revision-rating" role="group" aria-label="Revision confidence for {title}" data-level="0">'
+                f'{label}<input type="range" min="0" max="{len(LEVELS)-1}" step="1" value="0" '
                 f'data-revision-key="{escape(key)}" data-level-labels="{levels}" '
-                f'aria-label="Revision confidence for {escape(title)}" aria-valuetext="{LEVELS[0]}" disabled>'
-                f'<span class="revision-rating-value" aria-hidden="true">{LEVELS[0]}</span></label>')
+                f'aria-label="Revision confidence for {title}" aria-valuetext="{LEVELS[0]}" disabled>'
+                f'<div class="revision-rating-markers">{markers}</div></div>')
 
     def register(self, subject, topicpage, page, key, title, *, group='', anchor=''):
         entries = self.entries.setdefault(topicpage, [])

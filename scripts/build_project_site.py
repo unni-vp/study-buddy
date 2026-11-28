@@ -64,6 +64,9 @@ def link(page,target):return quote(os.path.relpath(target,page.parent).replace('
 def slug(s):return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
 def short(s):return s.split(' - ')[0]
 progress = RevisionProgress(ROOT, link)
+progress_css = SITE/'revision-progress.css'
+progress_js = SITE/'revision-progress.js'
+progress_version = hashlib.sha256(progress_css.read_bytes() + progress_js.read_bytes()).hexdigest()[:12]
 
 def write(page,title,content,crumbs=[],subject=None,*,revision_sidebar=None):
  css=link(page,SITE/'style.css')
@@ -85,7 +88,7 @@ def write(page,title,content,crumbs=[],subject=None,*,revision_sidebar=None):
   exam_label = ''
  progress_assets=''
  if page==ROOT/'index.html' or 'data-revision-' in content or 'revision-tracker-link' in content:
-  progress_assets=f'<link rel="stylesheet" href="{link(page,SITE/"revision-progress.css")}"><script defer src="{link(page,SITE/"revision-progress.js")}"></script>'
+  progress_assets=f'<link rel="stylesheet" href="{link(page,progress_css)}?v={progress_version}"><script defer src="{link(page,progress_js)}?v={progress_version}"></script>'
  page.write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(page_title)}</title><link rel="stylesheet" href="{css}">{viewer_assets}{revision_assets}{progress_assets}</head><body class="{page_class}"><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{link(page,ROOT/'index.html')}"><span class="brand-mark">G</span><span class="brand-name">{esc(SITE_TITLE)}</span></a>{exam_label}</header><div class="layout">{sidebar}<main id="main">{breadcrumb_html}{content}<footer>GCSE preparation · 2027 · Your personal revision library</footer></main></div>{viewer}</body></html>''',encoding='utf-8')
 
 def resource_reader(source,subject,topic,topicpage):

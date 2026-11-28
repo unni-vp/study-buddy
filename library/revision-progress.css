@@ -19,15 +19,16 @@
   border-radius: .65rem; background: #f7faff; scroll-margin-top: 5rem;
 }
 .revision-rating {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .55rem;
-  width: 16rem; max-width: 100%; font-weight: 650;
+  width: 29rem; max-width: 100%; min-width: 0; font-weight: 650;
   --revision-track: linear-gradient(to right, #b7c1cd 16.666%, #d28b19 16.666% 50%,
     #5286ca 50% 83.333%, #3d9672 83.333%);
 }
-.revision-rating > span:first-child { grid-column: 1 / -1; }
+.revision-tracker-row a { flex: 1 1 13rem; }
+.revision-tracker-row .revision-rating { flex: 1 1 24rem; }
+.revision-rating-heading { display: block; }
 .revision-rating input[type="range"] {
-  appearance: none; width: 100%; min-width: 0; height: 2.75rem; margin: 0;
-  background: transparent; cursor: pointer; border-radius: .35rem;
+  display: block; appearance: none; width: calc(75% + 1.25rem); height: 2.75rem; min-width: 0;
+  margin: 0 auto; background: transparent; cursor: pointer; border-radius: .35rem;
 }
 .revision-rating input[type="range"]:focus-visible { outline: 2px solid #164b8b; outline-offset: 2px; }
 .revision-rating input[type="range"]::-webkit-slider-runnable-track {
@@ -46,10 +47,23 @@
   background: var(--revision-ink); border: 2px solid white; border-radius: 50%;
   box-shadow: 0 0 0 1px var(--revision-ink);
 }
-.revision-rating-value {
-  min-width: 8.5rem; padding: .2rem .45rem; text-align: center; font-size: .85rem;
-  color: var(--revision-ink); background: var(--revision-bg); border-radius: .35rem;
+.revision-rating-markers {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
 }
+.revision-rating-markers button {
+  display: grid; justify-items: center; align-content: start; gap: .25rem;
+  min-width: 0; min-height: 2.75rem; padding: .2rem .15rem .3rem;
+  border: 1px solid transparent; border-radius: .45rem; background: transparent;
+  color: var(--revision-ink); font: inherit; font-size: .8rem;
+  line-height: 1.15; text-align: center; cursor: pointer; overflow-wrap: anywhere;
+}
+.revision-rating-markers button::before {
+  content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--revision-fill);
+}
+.revision-rating-markers button[aria-pressed="true"] {
+  background: var(--revision-bg); border-color: currentColor;
+}
+.revision-rating-markers button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (forced-colors: active) {
   .revision-rating input[type="range"] { appearance: auto; }
 }

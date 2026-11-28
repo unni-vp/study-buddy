@@ -3,7 +3,9 @@
   const prefix = 'study-buddy:revision:v1:';
   const controls = [...document.querySelectorAll('[data-revision-key]')];
   const scopes = [...document.querySelectorAll('[data-revision-scope]')];
-  const currentPage = document.documentElement;
+  const markers = new Map(controls.map(control => [
+    control, [...control.closest('.revision-rating').querySelectorAll('.revision-rating-markers button')]
+  ]));
   const session = new Map();
 
   try {
@@ -12,7 +14,7 @@
       if (key?.startsWith(legacyPrefix)) localStorage.removeItem(key);
     }
   } catch {
-    currentPage.dataset.revisionStorage = 'unavailable';
+    // Storage may be blocked. Ratings can still be used for this visit.
   }
 
   function level(key) {
@@ -31,7 +33,10 @@
       const rating = control.closest('.revision-rating');
       const label = control.dataset.levelLabels.split('|')[Number(control.value)];
       rating.dataset.level = control.value;
-      rating.querySelector('.revision-rating-value').textContent = label;
+      for (const marker of markers.get(control)) {
+        marker.setAttribute('aria-pressed', String(marker.dataset.level === control.value));
+        marker.disabled = false;
+      }
       control.setAttribute('aria-valuetext', label);
       control.disabled = false;
     }
@@ -64,7 +69,7 @@
   }
 
   for (const control of controls) {
-    control.addEventListener('input', () => {
+    const save = () => {
       const key = control.dataset.revisionKey;
       try {
         if (control.value === '0') localStorage.removeItem(prefix + key);
@@ -81,7 +86,15 @@
         }
       }
       update();
-    });
+    };
+    control.addEventListener('input', save);
+    control.addEventListener('change', save);
+    for (const marker of markers.get(control)) {
+      marker.addEventListener('click', () => {
+        control.value = marker.dataset.level;
+        save();
+      });
+    }
   }
 
   window.addEventListener('pageshow', update);
